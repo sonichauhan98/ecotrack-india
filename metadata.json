@@ -1,0 +1,6 @@
+{
+  "name": "EcoTrack India",
+  "description": "Premium carbon footprint and professional expense budget tracker with Hinglish AI insights and real-time pocket savings calculators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

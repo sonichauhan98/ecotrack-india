@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "EcoTrack user profile including streak counters, points balance, and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique user ID from Firebase Authentication" },
+        "name": { "type": "string", "description": "Humane user name for greetings" },
+        "email": { "type": "string", "description": "Email address of the user profile" },
+        "streak": { "type": "integer", "description": "Consecutive days logging footprints" },
+        "points": { "type": "integer", "description": "Gamified Eco Points score" },
+        "badges": { "type": "array", "description": "Unlocks or badges earned" }
+      },
+      "required": ["uid", "name", "email", "streak", "points"]
+    },
+    "DailyLog": {
+      "title": "DailyLog",
+      "description": "Comprehensive itemized carbon action input and expense records.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Auto generated document key" },
+        "userId": { "type": "string", "description": "Reference UID linking to User document" },
+        "date": { "type": "string", "format": "date", "description": "Calendar Date key" },
+        "commuteDistance": { "type": "number", "description": "Total transport distance in km" },
+        "transportMode": { "type": "string", "description": "Local, auto, bus, or walk commute mode" },
+        "fanHours": { "type": "number", "description": "Duration ceiling fan used in hours" },
+        "acHours": { "type": "number", "description": "Duration standard air conditioner ran in hours" },
+        "deviceHours": { "type": "number", "description": "Laptops & phone charging load in hours" },
+        "mealType": { "type": "string", "description": "Pure vegetable or meat daily category" },
+        "orderedOutside": { "type": "boolean", "description": "Whether user bought canteen or Swiggy items" },
+        "foodWaste": { "type": "string", "description": "Amount of food left on plate (none/half)" },
+        "shoppingCount": { "type": "integer", "description": "Item purchase density count" },
+        "raddiSold": { "type": "boolean", "description": "Sold old paper/journals circular economy rebate" },
+        "co2": { "type": "number", "description": "Calculated total CO2 in kg for this date" },
+        "greenScore": { "type": "integer", "description": "Normalized scale rating out of 100" },
+        "cashSaved": { "type": "integer", "description": "Calculated money saved from smart selection in INR" },
+        "totalExpense": { "type": "integer", "description": "Actual automated/manual ledger total expenses" },
+        "expenses": { "type": "array", "description": "Detailed custom ledger logs" }
+      },
+      "required": ["id", "userId", "date", "co2", "greenScore", "cashSaved", "totalExpense"]
+    },
+    "Challenge": {
+      "title": "Challenge",
+      "description": "User specific quest tracker status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique key matching preloaded challenges" },
+        "userId": { "type": "string", "description": "User UID of current challenger" },
+        "title": { "type": "string", "description": "Quest title name" },
+        "description": { "type": "string", "description": "Quest action description instructions" },
+        "reward": { "type": "integer", "description": "Award points if logged successfully" },
+        "progress": { "type": "integer", "description": "Current quest step status" },
+        "maxProgress": { "type": "integer", "description": "Required criteria steps" },
+        "status": { "type": "string", "description": "Joined, active, unlocked, or claimed state" }
+      },
+      "required": ["id", "userId", "title", "reward", "progress", "maxProgress", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Stores user statistics, streaks, and eco status balances"
+    },
+    "/users/{userId}/logs/{logId}": {
+      "schema": "DailyLog",
+      "description": "Subcollection of itemized historic records supporting carbon budgets"
+    },
+    "/users/{userId}/challenges/{challengeId}": {
+      "schema": "Challenge",
+      "description": "User active quests and daily gamified tracking objectives"
+    }
+  }
+}

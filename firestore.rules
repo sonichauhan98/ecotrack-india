@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloudfire store {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common global auth helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Rules for user document profiles
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+                    && request.resource.data.keys().hasAll(['uid', 'name', 'email', 'streak', 'points'])
+                    && request.resource.data.uid == userId
+                    && request.resource.data.streak is int
+                    && request.resource.data.points is int;
+      allow update: if isOwner(userId)
+                    && request.resource.data.uid == userId
+                    && request.resource.data.streak is int
+                    && request.resource.data.points is int;
+      allow delete: if false; // Users cannot be deleted from the client SDK directly
+    }
+
+    // Rules for logged action footprints + financial expenses
+    match /users/{userId}/logs/{logId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+                    && request.resource.data.userId == userId
+                    && request.resource.data.co2 is number
+                    && request.resource.data.totalExpense is number;
+      allow update: if isOwner(userId)
+                    && request.resource.data.userId == userId
+                    && request.resource.data.co2 is number
+                    && request.resource.data.totalExpense is number;
+      allow delete: if isOwner(userId);
+    }
+
+    // Rules for active user achievements/challenges
+    match /users/{userId}/challenges/{challengeId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+                            && request.resource.data.userId == userId
+                            && request.resource.data.progress is int;
+      allow delete: if isOwner(userId);
+    }
+  }
+}
