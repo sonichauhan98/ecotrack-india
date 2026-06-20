@@ -1,0 +1,21 @@
+name: CI
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Run tests
+        run: echo "Building..."
+      
+      - name: RCA on failure
+        if: failure()
+        uses: Squasi-Tech/build-failure-action@v2
+        with:
+          repo-key: ${{ secrets.RCA_AGENT_KEY }}
+          ai-provider: gemini
+          ai-key: ${{ secrets.RCA_AI_KEY }}
+          ai-model: gemini-2.5-flash
